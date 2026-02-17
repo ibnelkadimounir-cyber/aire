@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مساحات الأشكال الهندسية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{--c:#0b5ed7;--b:#f2f6fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--b)}
+header{background:var(--c);color:#fff;text-align:center;padding:14px 8px;font-weight:900;line-height:1.5}
+header .h1{font-size:20px}
+header .h2{font-size:14px;font-weight:600}
+.w{max-width:1000px;margin:auto;padding:10px}
+.bts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.bts button{padding:10px;border:0;border-radius:10px;background:#fff;color:var(--c);font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.bts button.a{background:var(--c);color:#fff}
+.c{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#x{text-align:center}
+svg{max-width:100%;height:240px}
+.f{color:var(--c);text-align:center;font-weight:900;font-size:18px;margin:6px 0}
+.i{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.i input,.i select{padding:8px;border-radius:8px;border:1px solid #ccc}
+.a{text-align:center;margin-top:10px}
+.a button{padding:10px 22px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:900;cursor:pointer}
+.r{text-align:center;font-size:18px;font-weight:900;margin-top:8px}
+@media(max-width:480px){
+  header .h1{font-size:18px}
+  header .h2{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h1">مجموعة مدارس تاغلاست وحدة حضرية</div>
+  <div class="h2">ملخص لأهم قواعد حساب المساحات للأشكال الاعتيادية</div>
+  <div class="h2">للخـــامس والــســــــــأدس ابتدائـــــــي </div>
+<div class="h2">المـــــوسم الدراسي : 2026-2025 </div>
+
+</header>
+
+<div class="w">
+
+  <!--  الأشكال -->
+  <div class="bts">
+    <button class="a" onclick="_S('t')">Triangle مثلث</button>
+    <button onclick="_S('s')">Carré مربع</button>
+    <button onclick="_S('r')">Rectangle مستطيل</button>
+    <button onclick="_S('p')">Parallélogramme متوازي أضلاع</button>
+    <button onclick="_S('o')">Losange معين</button>
+    <button onclick="_S('z')">Trapèze شبه منحرف</button>
+  </div>
+
+  <div class="c">
+    <div id="x"></div>
+    <div class="f" id="f"></div>
+
+    <!-- مدخلات الأبعاد -->
+    <div class="i" id="i"></div>
+
+    <!-- اختيار وحدة النتيجة -->
+    <div style="text-align:center;margin-top:8px">
+      <select id="resU">
+        <option value="mm">mm²</option>
+        <option value="cm">cm²</option>
+        <option value="dm">dm²</option>
+        <option value="m">m²</option>
+        <option value="dam">dam²</option>
+        <option value="hm">hm²</option>
+        <option value="km">km²</option>
+      </select>
+    </div>
+
+    <div class="a">
+      <button onclick="_C()">calculer l'aire</button>
+    </div>
+
+    <div class="r" id="r"></div>
+  </div>
+
+</div>
+
+<script>
+/* ========= CORE (semi-obfuscated) ========= */
+(function(){
+
+var _g='t',
+_u=["mm","cm","dm","m","dam","hm","km"],
+_k={mm:1,cm:10,dm:100,m:1000,dam:10000,hm:100000,km:1000000};
+
+function _toMM(v,u){return v*_k[u]}           // طول → mm
+function _fromMM2(A,u){return A/(_k[u]*_k[u])} // mm² → u²
+
+/* ---- اختيار الشكل ---- */
+window._S=function(q){
+  _g=q;
+  document.querySelectorAll(".bts button").forEach(b=>b.classList.remove("a"));
+  event.target.classList.add("a");
+  _R();
+};
+
+function _R(){_D();_F();_I();_E("")}
+
+/* ---- الصيغ ---- */
+function _F(){
+  var m={
+    t:"A = (b × h) / 2",
+    s:"A = a²",
+    r:"A = L × l",
+    p:"A = b × h",
+    o:"A = (D × d) / 2",
+    z:"A = ((B + b) × h) / 2"
+  };
+  f.innerText=m[_g];
+}
+
+/* ---- القوائم ---- */
+function _U(n){
+  return '<select id="'+n+'u">'+_u.map(v=>'<option>'+v+'</option>').join("")+'</select>';
+}
+
+/* ---- المدخلات ---- */
+function _I(){
+  var h="";
+  if(_g=="t"||_g=="p")
+    h+='<input id="b" placeholder="b"><div>'+_U("b")+'</div>'+
+       '<input id="h" placeholder="h"><div>'+_U("h")+'</div>';
+
+  if(_g=="s")
+    h+='<input id="a" placeholder="a"><div>'+_U("a")+'</div>';
+
+  if(_g=="r")
+    h+='<input id="L" placeholder="L"><div>'+_U("L")+'</div>'+
+       '<input id="l" placeholder="l"><div>'+_U("l")+'</div>';
+
+  if(_g=="o")
+    h+='<input id="D" placeholder="D"><div>'+_U("D")+'</div>'+
+       '<input id="d" placeholder="d"><div>'+_U("d")+'</div>';
+
+  if(_g=="z")
+    h+='<input id="B" placeholder="B"><div>'+_U("B")+'</div>'+
+       '<input id="b" placeholder="b"><div>'+_U("b")+'</div>'+
+       '<input id="h" placeholder="h"><div>'+_U("h")+'</div>';
+
+  i.innerHTML=h;
+}
+
+function _E(t){r.innerHTML=t}
+
+/* ---- الحساب الدقيق مع اختيار وحدة النتيجة ---- */
+window._C=function(){
+  try{
+    let A_mm2=0;
+
+    if(_g=="t"){
+      let bmm=_toMM(+b.value,bu.value),
+          hmm=_toMM(+h.value,hu.value);
+      A_mm2=(bmm*hmm)/2;
+    }
+
+    if(_g=="s"){
+      let amm=_toMM(+a.value,au.value);
+      A_mm2=amm*amm;
+    }
+
+    if(_g=="r"){
+      let Lmm=_toMM(+L.value,Lu.value),
+          lmm=_toMM(+l.value,lu.value);
+      A_mm2=Lmm*lmm;
+    }
+
+    if(_g=="p"){
+      let bmm=_toMM(+b.value,bu.value),
+          hmm=_toMM(+h.value,hu.value);
+      A_mm2=bmm*hmm;
+    }
+
+    if(_g=="o"){
+      let Dmm=_toMM(+D.value,Du.value),
+          dmm=_toMM(+d.value,du.value);
+      A_mm2=(Dmm*dmm)/2;
+    }
+
+    if(_g=="z"){
+      let Bmm=_toMM(+B.value,Bu.value),
+          bmm=_toMM(+b.value,bu.value),
+          hmm=_toMM(+h.value,hu.value);
+      A_mm2=((Bmm+bmm)*hmm)/2;
+    }
+
+    /* تحويل النتيجة إلى وحدة الإخراج */
+    let uo=resU.value;
+    let Aout=_fromMM2(A_mm2,uo);
+
+    /* ---- تنسيق ذكي ---- */
+    let txt = Number.isInteger(Aout) ? Aout.toString() : Aout.toFixed(2);
+
+    _E("A = " + txt + " " + uo + "²");
+
+  }catch(e){
+    _E("—");
+  }
+};
+
+/* ---- الرسومات ---- */
+function _D(){
+var s="";
+if(_g=="t")s=`<svg viewBox="0 0 300 200">
+<polygon points="50,170 250,170 150,40" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<line x1="150" y1="40" x2="150" y2="170" stroke="red" stroke-dasharray="6,4"/>
+<text x="155" y="110" fill="red" font-weight="900">h</text>
+<text x="145" y="185" fill="#0b5ed7" font-weight="900">b</text>
+</svg>`;
+if(_g=="s")s=`<svg viewBox="0 0 300 200">
+<rect x="80" y="40" width="120" height="120" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<text x="135" y="180" fill="#0b5ed7" font-weight="900">a</text>
+</svg>`;
+if(_g=="r")s=`<svg viewBox="0 0 300 200">
+<rect x="50" y="60" width="190" height="90" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<text x="145" y="170" font-weight="900">L</text>
+<text x="25" y="110" font-weight="900">l</text>
+</svg>`;
+if(_g=="p")s=`<svg viewBox="0 0 300 200">
+<polygon points="80,160 240,160 190,60 30,60" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<line x1="190" y1="60" x2="190" y2="160" stroke="red" stroke-dasharray="6,4"/>
+<text x="195" y="115" fill="red" font-weight="900">h</text>
+<text x="140" y="175" font-weight="900">b</text>
+</svg>`;
+if(_g=="o")s=`<svg viewBox="0 0 300 200">
+<polygon points="150,30 260,100 150,170 40,100" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<line x1="150" y1="30" x2="150" y2="170" stroke="red" stroke-dasharray="6,4"/>
+<line x1="40" y1="100" x2="260" y2="100" stroke="red" stroke-dasharray="6,4"/>
+<text x="155" y="105" fill="red" font-weight="900">D</text>
+<text x="150" y="20" fill="red" font-weight="900">d</text>
+</svg>`;
+if(_g=="z")s=`<svg viewBox="0 0 300 200">
+<polygon points="70,160 230,160 190,60 110,60" fill="none" stroke="#0b5ed7" stroke-width="3"/>
+<line x1="190" y1="60" x2="190" y2="160" stroke="red" stroke-dasharray="6,4"/>
+<text x="195" y="115" fill="red" font-weight="900">h</text>
+<text x="145" y="175" font-weight="900">B</text>
+<text x="150" y="50" font-weight="900">b</text>
+</svg>`;
+x.innerHTML=s;
+}
+
+_R();
+})();
+</script>
+</body>
+</html>
